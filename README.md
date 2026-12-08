@@ -4,6 +4,10 @@
 
 This repository contains the JAX implementation of the Solaris multiplayer world model for Minecraft. It supports GCP TPU training and inference, and GPU inference. It also contains the source code for the VLM-as-a-judge multiplayer self-consistency metric.
 
+### What changed in v2
+
+This version matches the NeurIPS 2026 camera-ready paper and arXiv v3. The evaluation benchmark replaces the Memory task (`bothLookAwayEval`) with Co-Movement (`coMovementEval`): a model could pass Memory by hallucinating the other player, so a pass did not show that it remembered them. Movement is now scored on translation only (`translationEval`); the camera-rotation episodes (`rotationEval`) were dropped because they were unreliable in the same way. The v1 code, including the Memory and rotation evals, is at tag [`v1.0`](https://github.com/solaris-wm/solaris/tree/v1.0).
+
 ---
 
 ## Inference (GPU)
@@ -292,7 +296,7 @@ The codebase supports three model architectures:
 
 This repository supports two types of datasets: training and evaluation datasets. The former is used for training and test loss calculation, and the latter for inference and metrics calculation.
 
-`vpt` and `duet` are two datasets that are both training and evaluation datasets, where inference for evaluation happens on their test splits. There are `7` evaluation-only datasets: `eval_structure` (Building), `eval_turn_to_look_opposite` (Consistency), `eval_turn_to_look` (Consistency), `eval_one_looks_away` (Grounding), `eval_both_look_away` (Memory), `eval_rotation` (Movement), and `eval_translation` (Movement). Every dataset has a corresponding config file in [config/dataset/](config/dataset/), and every dataset that is used for evaluation has a dedicated `eval_ids` file in [src/data/eval_ids/](src/data/eval_ids/). The eval ids file together with `EvalBatchSampler()` defined in [src/data/batch_sampler.py](src/data/batch_sampler.py) ensure that evaluation always happens on the same episode segments regardless of the number of GPU/TPU devices used for inference.
+`vpt` and `duet` are two datasets that are both training and evaluation datasets, where inference for evaluation happens on their test splits. There are `6` evaluation-only datasets: `eval_structure` (Building), `eval_turn_to_look_opposite` (Consistency), `eval_turn_to_look` (Consistency), `eval_one_looks_away` (Grounding), `eval_translation` (Movement), and `eval_co_movement` (Co-Movement). Every dataset has a corresponding config file in [config/dataset/](config/dataset/), and every dataset that is used for evaluation has a dedicated `eval_ids` file in [src/data/eval_ids/](src/data/eval_ids/). The eval ids file together with `EvalBatchSampler()` defined in [src/data/batch_sampler.py](src/data/batch_sampler.py) ensure that evaluation always happens on the same episode segments regardless of the number of GPU/TPU devices used for inference.
 
 Below is a table summarizing all datasets in the codebase:
 
@@ -304,9 +308,8 @@ Below is a table summarizing all datasets in the codebase:
 | `eval_turn_to_look`          | [config/dataset/eval_turn_to_look.yaml](config/dataset/eval_turn_to_look.yaml)                   |          | ✓          |
 | `eval_turn_to_look_opposite` | [config/dataset/eval_turn_to_look_opposite.yaml](config/dataset/eval_turn_to_look_opposite.yaml) |          | ✓          |
 | `eval_one_looks_away`        | [config/dataset/eval_one_looks_away.yaml](config/dataset/eval_one_looks_away.yaml)               |          | ✓          |
-| `eval_both_look_away`        | [config/dataset/eval_both_look_away.yaml](config/dataset/eval_both_look_away.yaml)               |          | ✓          |
-| `eval_rotation`              | [config/dataset/eval_rotation.yaml](config/dataset/eval_rotation.yaml)                           |          | ✓          |
 | `eval_translation`           | [config/dataset/eval_translation.yaml](config/dataset/eval_translation.yaml)                     |          | ✓          |
+| `eval_co_movement`           | [config/dataset/eval_co_movement.yaml](config/dataset/eval_co_movement.yaml)                     |          | ✓          |
 
 ## Sharding
 

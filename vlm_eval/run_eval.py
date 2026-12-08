@@ -5,9 +5,8 @@ Unified evaluation script for all mc_multiplayer datasets.
 Usage:
   python run_eval.py <folder> [options]
 
-The folder name determines which handler to use:
-  - mc_multiplayer_eval_dev     -> MinecraftMultiplayerHandler (movement)
-  - mc_multiplayer_eval_dev_2   -> MinecraftCameraRotationHandler (camera rotation)
+The dataset folder name (e.g. translationEval) selects the handler whose
+DATASET_NAMES lists it.
 """
 
 import os
@@ -46,7 +45,7 @@ def get_frame_output_dir(dataset_name: str, model_name: str, query_type: Optiona
     Structure: frame_extraction/TASK/[_real | MODEL_VARIANT]/[QUERY_TYPE | default]/
     
     Args:
-        dataset_name: Name of the dataset (e.g., "rotationEval")
+        dataset_name: Name of the dataset (e.g., "translationEval")
         model_name: Model name, or "ground_truth" for real videos
         query_type: Query type from metadata, or None for default
         
@@ -201,9 +200,7 @@ def identify_handler(folder_name: str, summary_json_path: str = None):
     """
     from handlers import (
         MinecraftTranslationHandler,
-        MinecraftRotationHandler,
         MinecraftLooksAwayHandler,
-        MinecraftBothLookAwayHandler,
         MinecraftStructureBuildingHandler,
         MinecraftTurnToLookHandler,
         MinecraftTurnToLookOppositeHandler,
@@ -213,9 +210,7 @@ def identify_handler(folder_name: str, summary_json_path: str = None):
     # List of all handler classes (order doesn't matter for exact matching)
     handler_classes = [
         MinecraftTranslationHandler,
-        MinecraftRotationHandler,
         MinecraftLooksAwayHandler,
-        MinecraftBothLookAwayHandler,
         MinecraftTurnToLookHandler,
         MinecraftTurnToLookOppositeHandler,
         MinecraftCoMovementHandler,
@@ -398,14 +393,10 @@ def run_evaluation(handler, video_pairs: List[VideoPair], output_file: Optional[
     for pair in video_pairs:
         queries = handler.extract_keyframes(pair)
 
-        # For rotation and one_looks_away, only query from rotating bot's perspective
-        # For both_look_away, keep both perspectives since both bots rotate
+        # For one_looks_away, only query from the rotating bot's perspective
         # For structure, only query from observer's perspective (already filtered by handler)
         handler_name = handler.__class__.__name__
-        if "Rotation" in handler_name and "Both" not in handler_name and queries:
-            rotating_bot = queries[0].metadata['rotating_bot']
-            queries = [q for q in queries if q.metadata['variant'] == rotating_bot]
-        elif "LooksAway" in handler_name and "Both" not in handler_name and queries:
+        if "LooksAway" in handler_name and queries:
             rotating_bot = queries[0].metadata['rotating_bot']
             queries = [q for q in queries if q.metadata['variant'] == rotating_bot]
         # Structure handler already filters to observer only, no additional filtering needed

@@ -66,12 +66,12 @@ python run_all_evals.py --generations-dir GENERATIONS_DIR --dataset-base DATASET
 | `--dry-run`               | flag (default: `False`)                                                                                                                                              | Print which `run_eval.py` commands would be executed without actually running them.                                                                                                   |
 | `--extract-frames`        | flag (default: `False`)                                                                                                                                              | Extract frames only (no VLM queries). If `--generations-dir` has model folders, also writes side‑by‑side GT+generated comparison frames; otherwise, extracts ground-truth frames only. |
 | `--generations-dir PATH`  | `Path`, default `./../output`                                                                                                                                        | Directory containing model subfolders with generated videos.                                                                                                                          |
-| `--dataset-base PATH`     | `Path`, default `./../datasets/eval`                                                                                                                                 | Base directory containing eval datasets (e.g. `translationEval`, `rotationEval`, ...).                                                                                                |
+| `--dataset-base PATH`     | `Path`, default `./../datasets/eval`                                                                                                                                 | Base directory containing eval datasets (e.g. `translationEval`, `structureEval`, ...).                                                                                                |
 | `--results-dir PATH`      | `Path`, default `None`                                                                                                                                               | Root directory for JSON outputs; forwarded to `run_eval.py --results-dir` (falls back to `./results_json` when omitted).                                                              |
 | `--limit INT`             | `int`, default `None`                                                                                                                                                | Limit number of episodes/queries per (model, dataset); passed through to `run_eval.py --limit`.                                                                                       |
 | `--num-trials INT`        | `int`, default `1`                                                                                                                                                   | Number of evaluation trials per (model, dataset); forwarded to `run_eval.py --num-trials`. Must be ≥ 1.                                                                               |
 | `-j`, `--max-workers INT` | `int`, default `min(num_models, CPU)`                                                                                                                                | Maximum number of models to evaluate in parallel. Use `1` for strictly sequential execution.                                                                                          |
-| `--eval-types ...`        | space/comma list, default `ENABLED_EVAL_TYPES` (`translation`, `rotation`, `structure`, `turn_to_look`, `turn_to_look_opposite`, `one_looks_away`, `both_look_away`, `co_movement`) | Which eval types to run. Accepts space- or comma-separated values and special value `all`. Unknown keys error out.                                                                    |
+| `--eval-types ...`        | space/comma list, default `ENABLED_EVAL_TYPES` (`translation`, `structure`, `turn_to_look`, `turn_to_look_opposite`, `one_looks_away`, `co_movement`) | Which eval types to run. Accepts space- or comma-separated values and special value `all`. Unknown keys error out.                                                                    |
 | `--no-late-episode`       | flag (default: `False`)                                                                                                                                              | Do not add the late-horizon query to the Grounding, Building and Consistency evals (see [Reproducing the paper's numbers](#reproducing-the-papers-numbers)).                       |
 | `--models ...`            | space/comma list, default `None` (all models)                                                                                                                        | Filter to specific model folder names under `--generations-dir`. Accepts space- or comma-separated names and special value `all` (no filtering). Unknown names error out.             |
 
@@ -142,7 +142,7 @@ The `episode_level_accuracy` field measures whether ALL queries for each episode
 }
 ```
 
-**For both players datasets** (e.g., `bothLookAwayEval` with 2 query types × 2 players = 4 queries per episode):
+**For both players datasets** (e.g., `translationEval` or `coMovementEval`, which ask the same question from each player's view):
 
 ```json
 "episode_level_accuracy": {
@@ -181,9 +181,7 @@ The codebase supports the following eval datasets with every datasets having a d
 | `turnToLookEval`         | Both players turn to look at each other | 1                             | yes                                 |
 | `turnToLookOppositeEval` | Players do NOT look at each other       | 1                             | no                                  |
 | `translationEval`        | Detects player movement direction       | 2 (both perspectives)         | closer/farther/left/right/no motion |
-| `rotationEval`           | Detects camera rotation direction       | 1                             | left/right/ no player               |
 | `oneLooksAwayEval`       | One player looks away and back          | 2 (presence queries)          | yes/no                              |
-| `bothLookAwayEval`       | Both players look away and back         | 4 (2 bots × presence queries) | yes/no                              |
 | `structureEval`          | Structure is built and visible          | 1                             | yes                                 |
 | `coMovementEval` | Both players take the same movement action at once | 2 (both perspectives) | closer/farther/left/right |
 
@@ -288,9 +286,7 @@ Available handlers:
 - `MinecraftTurnToLookHandler`
 - `MinecraftTurnToLookOppositeHandler`
 - `MinecraftTranslationHandler`
-- `MinecraftRotationHandler`
 - `MinecraftLooksAwayHandler`
-- `MinecraftBothLookAwayHandler`
 - `MinecraftStructureBuildingHandler`
 - `MinecraftCoMovementHandler`
 

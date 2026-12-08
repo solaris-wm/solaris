@@ -187,7 +187,7 @@ def find_generated_video_subdir(generated_base_path: Path, dataset_name: str) ->
 
     Args:
         generated_base_path: Base path to generated videos
-        dataset_name: Dataset name (e.g., "rotationEval", "bothLookAwayEval")
+        dataset_name: Dataset name (e.g., "translationEval", "oneLooksAwayEval")
 
     Returns:
         Path to the subdirectory containing generated videos, or None if not found
@@ -196,10 +196,7 @@ def find_generated_video_subdir(generated_base_path: Path, dataset_name: str) ->
     # Generated dirs are like: step_0002000_multiplayer_v2_eval_{key}
     dataset_to_subdir_key = {
         "translationEval": "translation",
-        "rotationEval": "rotation",
-        "bothLookAwayEval": "both_look_away",
         "oneLooksAwayEval": "one_looks_away",
-        "bothLookAwayEval_long": "both_look_away_long",
         "oneLooksAwayEval_long": "one_looks_away_long",
         "turnToLookEval": "turn_to_look",
         "turnToLookOppositeEval": "turn_to_look_opposite",  # Uses same generated videos as turnToLookEval
@@ -213,11 +210,11 @@ def find_generated_video_subdir(generated_base_path: Path, dataset_name: str) ->
 
     # Known suffixes that can be safely stripped from generated directory names
     # These are training/evaluation variants that don't affect which task the videos are for
-    # Order matters: strip _max_speed_long before _max_speed to handle both_look_away_max_speed_long -> both_look_away_long
+    # Order matters: strip _max_speed_long before _max_speed to handle one_looks_away_max_speed_long -> one_looks_away_long
     strippable_suffixes = ["_max_speed_long", "_max_speed"] # ["_max_speed", "_ema_length_256"] for legacy models
     replacement_suffixes = ["_long", ""]  # What to replace each strippable suffix with
     
-    # Look for subdirectories matching the pattern (e.g., *_eval_translation, *_eval_rotation).
+    # Look for subdirectories matching the pattern (e.g., *_eval_translation, *_eval_structure).
     # Use exact matching to prevent bugs like "turn_to_look" matching "turn_to_look_opposite".
     candidates: List[Path] = []
     for subdir in generated_base_path.iterdir():
@@ -411,9 +408,10 @@ def _compute_episode_level_accuracy(results: List[EvalResult]) -> Dict:
     
     An episode is considered correct only if ALL queries for that episode are correct.
     
-    For datasets with both players (bothLookAwayEval), also computes:
-    - Per-player episode accuracy (all 3 queries correct for that player)
-    - Full episode accuracy (all 6 queries correct for both players)
+    For datasets queried from both players' views (e.g. translationEval,
+    coMovementEval), also computes:
+    - Per-player episode accuracy (all queries correct for that player)
+    - Full episode accuracy (all queries correct for both players)
     
     Returns:
         Dictionary with episode-level accuracy metrics

@@ -19,12 +19,10 @@ DATASET_BASE = Path("./../datasets/eval/")
 
 EVAL_TYPE_MAPPING = {
     "translation": "translationEval",
-    "rotation": "rotationEval",
     "structure": "structureEval",
     "turn_to_look": "turnToLookEval",
     "turn_to_look_opposite": "turnToLookOppositeEval",
     "one_looks_away": "oneLooksAwayEval",
-    "both_look_away": "bothLookAwayEval",
     "co_movement": "coMovementEval",
 }
 
@@ -38,12 +36,10 @@ LATE_EPISODE_STRICT_EVAL_TYPES = {"one_looks_away", "structure", "turn_to_look",
 # Which eval types to actually run (comment out to skip)
 ENABLED_EVAL_TYPES = [
     "translation",
-    "rotation",
     "structure",
     "turn_to_look",
     "turn_to_look_opposite",
     "one_looks_away",
-    "both_look_away",
     "co_movement",
 ]
 
@@ -56,9 +52,9 @@ def _normalize_eval_types_arg(values: list[str] | None) -> list[str] | None:
     """Normalize --eval-types input.
 
     Supports:
-    - space-separated values: --eval-types translation rotation
-    - comma-separated values: --eval-types translation,rotation
-    - mixed: --eval-types translation,rotation structure
+    - space-separated values: --eval-types translation structure
+    - comma-separated values: --eval-types translation,structure
+    - mixed: --eval-types translation,structure co_movement
     - special: --eval-types all
     """
     if not values:
@@ -256,7 +252,7 @@ def main():
         "--dataset-base",
         type=Path,
         default=DATASET_BASE,
-        help="Path to base dataset directory containing eval datasets (e.g., translationEval, rotationEval, ...)",
+        help="Path to base dataset directory containing eval datasets (e.g., translationEval, structureEval, ...)",
     )
     parser.add_argument(
         "--results-dir",
@@ -293,7 +289,7 @@ def main():
         nargs="+",
         help=(
             "Override which eval types to run. "
-            "Examples: --eval-types translation rotation | --eval-types translation,rotation | --eval-types all. "
+            "Examples: --eval-types translation structure | --eval-types translation,structure | --eval-types all. "
             f"Valid keys: {', '.join(sorted(EVAL_TYPE_MAPPING.keys()))}"
         ),
     )

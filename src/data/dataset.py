@@ -92,7 +92,11 @@ class Dataset(TorchDataset):
             )
 
         except Exception as e:
-            raise VideoReadError(f"Error reading segment slice: {e}") from e
+            raise VideoReadError(
+                f"Error reading segment slice for episode {segment_id.episode_id}, "
+                f"frames [{segment_id.start}:{segment_id.stop}], "
+                f"video: {video_path}: {e}"
+            ) from e
 
         for converter in self._converters:
             act = converter.convert(act)
@@ -233,7 +237,15 @@ class DatasetMultiplayer(TorchDataset):
                 for i in range(n_bots)
             ]
         except Exception as e:
-            raise VideoReadError(f"Error reading segment slice: {e}") from e
+            slices = ", ".join(
+                f"{self.bot_names[i]} [{segment_id.starts[i]}:{segment_id.stops[i]}] "
+                f"video: {episode_paths['video_paths'][i]}"
+                for i in range(n_bots)
+            )
+            raise VideoReadError(
+                f"Error reading segment slice for episode {segment_id.episode_id}, "
+                f"{slices}: {e}"
+            ) from e
 
         all_act = [minecraft.convert_act_slice_mineflayer(a) for a in all_actions]
         for converter in self._converters:

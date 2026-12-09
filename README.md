@@ -4,10 +4,6 @@
 
 This repository contains the JAX implementation of the Solaris multiplayer world model for Minecraft. It supports GCP TPU training and inference, and GPU inference. It also contains the source code for the VLM-as-a-judge multiplayer self-consistency metric.
 
-### What changed in v2
-
-This version matches the NeurIPS 2026 camera-ready paper and arXiv v3. It adds the three-player model and its `trio` dataset (see [Three-player model](#three-player-model)), the Co-Movement eval, and the FVD code in [fvd/](fvd/). The evaluation benchmark replaces the Memory task (`bothLookAwayEval`) with Co-Movement (`coMovementEval`): a model could pass Memory by hallucinating the other player, so a pass did not show that it remembered them. Movement is now scored on translation only (`translationEval`); the camera-rotation episodes (`rotationEval`) were dropped because they were unreliable in the same way. The v1 code, including the Memory and rotation evals, is at tag [`v1.0`](https://github.com/solaris-wm/solaris/tree/v1.0).
-
 ---
 
 ## Inference (GPU)

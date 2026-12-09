@@ -84,7 +84,7 @@ def get_side_by_side_output_dir(dataset_name: str, model_name: str, query_type: 
     Structure: frame_extraction_side_by_side/TASK/MODEL_VARIANT/[QUERY_TYPE | default]/
     
     Args:
-        dataset_name: Name of the dataset (e.g., "rotationEval")
+        dataset_name: Name of the dataset (e.g., "translationEval")
         model_name: Model name (not used for _real since side-by-side requires generated)
         query_type: Query type from metadata, or None for default
         

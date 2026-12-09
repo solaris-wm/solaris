@@ -50,6 +50,8 @@ The paper reports the mean episode-level accuracy over 3 trials, judged by `gemi
 
 Late-horizon query: Grounding, Building and Consistency also ask the same question about a frame 20 frames before the end of the generated video, and an episode counts as correct only if both answers are (`run_eval.py --late-episode-strict`). `run_all_evals.py` adds this flag for exactly those evals; pass `--no-late-episode` to turn it off. Thinking is a per-handler setting (`enable_vlm_thinking`).
 
+Each dataset's `stats.json` holds its per-trial episode accuracies and their mean and population standard deviation, which is the paper's ± for a single-dataset column. Consistency pools its two datasets: for each trial, average the two per-trial accuracies (the same as correct episodes over all 64, since each dataset has 32), then take the mean and population standard deviation of those 3 values. Averaging the two datasets' `std` values does not give the paper's number.
+
 ### Extract frames (for debugging)
 
 ```bash

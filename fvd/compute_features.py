@@ -216,11 +216,11 @@ def main() -> None:
                         help="Output .npz path")
     parser.add_argument("--i3d_weights", type=str, default="models/i3d_torchscript.pt",
                         help="Path to I3D TorchScript weights (auto-downloads if missing)")
-    parser.add_argument("--sample_mode", type=str, default="all",
+    parser.add_argument("--sample_mode", type=str, default="random_window",
                         choices=["all", "uniform", "random_window"],
-                        help="Temporal sampling strategy")
-    parser.add_argument("--num_frames", type=int, default=0,
-                        help="Frames per video (required for uniform/random_window)")
+                        help="Temporal sampling strategy (default: the paper's random_window)")
+    parser.add_argument("--num_frames", type=int, default=16,
+                        help="Frames per video for uniform/random_window (default: the paper's 16)")
     parser.add_argument("--seed", type=int, default=42,
                         help="Seed for random_window offsets (deterministic across models)")
     parser.add_argument("--resolution", type=int, default=224,

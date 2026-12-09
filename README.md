@@ -1,10 +1,21 @@
 ![Solaris logo](assets/solaris-icon-light.png)
 
+> [!NOTE]
+> This is **Solaris v2**. It is the code for arXiv v3 of the paper ([arXiv](https://arxiv.org/abs/2602.22208)).
+> The code for arXiv v1 and v2 is **Solaris v1**. See the [`v1.0` tag](https://github.com/solaris-wm/solaris/tree/v1.0). Its README has the v1 install steps.
+
 # Overview
 
 This repository contains the JAX implementation of the Solaris multiplayer world model for Minecraft. It supports GCP TPU training and inference, and GPU inference. It also contains the source code for the VLM-as-a-judge multiplayer self-consistency metric.
 
 ---
+
+## What's new in v2
+
+1. **Co-Movement replaces Memory in the evaluation benchmark.** A model could pass Memory (`eval_both_look_away`) by hallucinating players. Co-Movement (`eval_co_movement`) tests joint action modeling: both players do the same movement action at the same time. In the view of each player, the VLM judges how the other player moved on the screen.
+2. **Movement tests translation only.** The Movement eval uses only the translation episodes (`eval_translation`). v2 removes the camera-rotation episodes (`eval_rotation`) for the same reason as Memory.
+3. **FVD on test-split videos.** The new [fvd/](fvd/) code computes FVD between generated and ground-truth videos from the `duet` test split. The `config/inference_fvd.yaml` config generates the videos for FVD.
+4. **Three-player proof of concept.** The model supports N players with `model.network_config.params.num_players`. The [Three-player model](#three-player-model) section shows the three-player data, training and evaluation.
 
 ## Inference (GPU)
 
@@ -172,7 +183,7 @@ It will train for 120K steps. The final model weights are the initialization for
 
 ### Stage 2 – Multiplayer bidirectional
 
-This stage trains the multiplayer bidirectional model on the `Duet` datasets obtained from [SolarisEngine](https://github.com/solaris-wm/solaris-engine), starting from the pretrained single player model.
+This stage trains the multiplayer bidirectional model on the `Duet` datasets obtained from [SolarisEngine](https://github.com/solaris-wm/solaris-engine/tree/v2.0), starting from the pretrained single player model.
 
 ```bash
 python src/train.py \

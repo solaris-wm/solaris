@@ -293,13 +293,9 @@ def dry_run(handler, video_pairs: List[VideoPair], limit: Optional[int] = None):
         elif 'rotating_bot' in meta:
             # Rotation/looks_away handlers
             print(f"  Rotating bot: {meta['rotating_bot'].upper()}")
-            print(f"  Sneak frame: {meta['sneak_frame']}")
-            print(f"  Rotation frame: {meta['rotation_frame']}")
             print(f"  Rotation direction: {meta['rotation_direction']}")
-            if 'yaw1' in meta and 'yaw2' in meta:
-                import math
-                yaw_diff = math.degrees(meta['yaw2'] - meta['yaw1'])
-                print(f"  Yaw difference: {yaw_diff:.2f}°")
+            import math
+            print(f"  Yaw difference: {math.degrees(meta['delta_yaw']):.2f}°")
 
         print(f"  Frame 1: {meta['frame1']}")
         if queries[0].second_frame_index is not None:

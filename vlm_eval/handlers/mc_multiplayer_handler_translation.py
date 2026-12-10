@@ -331,7 +331,7 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--test-folder",
-        default="/home/dl3957/Documents/mp_eval_datasets/mc_multiplayer_eval_dev/test",
+        default="datasets/eval/translationEval/test",
         help="Path to test folder"
     )
     parser.add_argument(

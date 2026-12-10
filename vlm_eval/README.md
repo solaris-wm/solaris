@@ -46,7 +46,7 @@ The paper reports the mean episode-level accuracy over 3 trials, judged by `gemi
 | Grounding    | `oneLooksAwayEval`                                 | yes                | off          |
 | Building     | `structureEval`                                    | yes                | on           |
 | Consistency  | mean of `turnToLookEval` and `turnToLookOppositeEval` | yes             | on           |
-| Co-movement  | `coMovementEval`                                   | no                 | off          |
+| Co-Movement  | `coMovementEval`                                   | no                 | off          |
 
 Late-horizon query: Grounding, Building and Consistency also ask the same question about a frame 20 frames before the end of the generated video, and an episode counts as correct only if both answers are (`run_eval.py --late-episode-strict`). `run_all_evals.py` adds this flag for exactly those evals; pass `--no-late-episode` to turn it off. Thinking is a per-handler setting (`enable_vlm_thinking`).
 

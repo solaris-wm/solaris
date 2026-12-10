@@ -5,9 +5,8 @@ Unified evaluation script for all mc_multiplayer datasets.
 Usage:
   python run_eval.py <folder> [options]
 
-The folder name determines which handler to use:
-  - mc_multiplayer_eval_dev     -> MinecraftMultiplayerHandler (movement)
-  - mc_multiplayer_eval_dev_2   -> MinecraftCameraRotationHandler (camera rotation)
+The dataset folder name (e.g. translationEval) selects the handler whose
+DATASET_NAMES lists it.
 """
 
 import os

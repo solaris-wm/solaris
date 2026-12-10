@@ -182,11 +182,9 @@ if __name__ == "__main__":
 
             meta = queries[0].metadata
             print(f"  Rotating bot: {meta['rotating_bot'].upper()}")
-            print(f"  Sneak frame: {meta['sneak_frame']}")
-            print(f"  Rotation frame: {meta['rotation_frame']}")
             print(f"  Rotation direction: {meta['rotation_direction']}")
             print(f"  Keyframe 1: frame {meta['frame1']}")
-            print(f"  Keyframe 2: frame {meta['frame2']}")
+            print(f"  Keyframe 2: frame {queries[0].frame_index}")
             print(f"  Expected answer: {queries[0].expected_answer}")
             print(f"  Extracting from: BOTH Alpha and Bravo perspectives")
 
@@ -197,7 +195,7 @@ if __name__ == "__main__":
                     "instance": pair.instance_num,
                     "variant": query_meta['variant'],
                     "frame1": query_meta['frame1'],
-                    "frame2": query_meta['frame2'],
+                    "frame2": query.frame_index,
                     "rotation": query_meta['rotation_direction'],
                     "expected": query.expected_answer,
                     "video_path": str(query.video_path)

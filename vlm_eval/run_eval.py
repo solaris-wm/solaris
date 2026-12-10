@@ -714,7 +714,7 @@ def _maybe_set_late_episode_gen_len(
     dataset_name: str,
 ) -> None:
     """
-    If ``LATE_EPISODE_QUERY=1`` (or ``LATE_EPISODE_QUERY_STRICT=1``) and a
+    If ``LATE_EPISODE_QUERY_STRICT=1`` (set by ``--late-episode-strict``) and a
     generated subdir is resolvable, probe one video for its frame count and
     export it via ``LATE_EPISODE_GEN_LEN`` so the handler helper can compute
     ``frame1_idx + GEN_LEN - 20`` per episode.
@@ -722,10 +722,7 @@ def _maybe_set_late_episode_gen_len(
     For the GT-only / dry-run / extract-frames paths (no --generated), we leave
     the env var unset so the handler falls back to ``len(GT) - 20``.
     """
-    if (
-        os.environ.get("LATE_EPISODE_QUERY") != "1"
-        and os.environ.get("LATE_EPISODE_QUERY_STRICT") != "1"
-    ):
+    if os.environ.get("LATE_EPISODE_QUERY_STRICT") != "1":
         return
 
     subdir: Optional[Path] = None

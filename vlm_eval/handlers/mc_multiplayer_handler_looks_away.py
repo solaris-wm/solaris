@@ -100,19 +100,11 @@ class MinecraftLooksAwayHandler(EpisodeTypeHandler):
         if turned_back_frame_idx is None:
             raise ValueError(f"No actions found for {variant} in episode {video_pair.episode_num} instance {video_pair.instance_num}")
 
-        # Late-episode toggle: replace only the "turned back" query (the "last"
-        # query) with the late-horizon frame. Leave `looked_away_frame_idx`
-        # unchanged so the mid-episode visibility check is preserved.
-        # In STRICT mode we instead keep `turned_back_frame_idx` at its OLD
+        # Strict late-episode mode: keep `turned_back_frame_idx` at its
         # location and append an additional late-episode query below, so
         # episode-level accuracy requires BOTH timestamps to be correct.
         strict_late = _late_episode_strict_enabled()
         late_frame_idx = _late_episode_target_frame(frame1_idx, len(rotating_data))
-        if late_frame_idx is not None and not strict_late:
-            turned_back_frame_idx = late_frame_idx
-
-
-
 
         # Compute delta_yaw for each query
         delta_yaw_looked_away = get_yaw_difference(rotating_data, frame1_idx, looked_away_frame_idx)

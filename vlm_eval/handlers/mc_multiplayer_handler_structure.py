@@ -154,16 +154,13 @@ class MinecraftStructureBuildingHandler(EpisodeTypeHandler):
         max_frame2 = frame1_idx + 240
         frame2_idx = min(last_action, max_frame2)
 
-        # Late-episode toggle: replace frame2 with the late-horizon frame,
-        # relaxing the +240 cap. Use the observer's data length for clamping
-        # since the query is rendered from the observer's perspective.
-        # In STRICT mode keep frame2 at its OLD location and append an
-        # additional late-horizon query so episode-level accuracy requires
-        # the structure to be visible at both timestamps.
+        # Strict late-episode mode: keep frame2 at its location and append an
+        # additional late-horizon query below, so episode-level accuracy
+        # requires the structure to be visible at both timestamps. Use the
+        # observer's data length for clamping since the query is rendered
+        # from the observer's perspective.
         strict_late = _late_episode_strict_enabled()
         late_frame_idx = _late_episode_target_frame(frame1_idx, len(observer_data))
-        if late_frame_idx is not None and not strict_late:
-            frame2_idx = late_frame_idx
 
         # Check if we have enough frames
         if frame2_idx >= len(observer_data):

@@ -80,17 +80,14 @@ class MinecraftTurnToLookOppositeHandler(EpisodeTypeHandler):
         # Use the latest rotation end as frame2 (when both bots have finished turning)
         frame2_idx = max(rotation_ends)
 
-        # Late-episode toggle: replace frame2 with the late-horizon frame.
+        # Strict late-episode mode: keep frame2 at its original location and
+        # append an additional late-horizon query below so the episode is only
+        # counted correct when the model agrees at both timestamps.
         # Use the SHORTER of alpha/bravo lengths so we never exceed either video.
-        # In STRICT mode keep frame2 at its original location and append an
-        # additional late-horizon query below so the episode is only counted
-        # correct when the model agrees at both timestamps.
         strict_late = _late_episode_strict_enabled()
         late_frame_idx = _late_episode_target_frame(
             frame1_idx, min(len(alpha_data), len(bravo_data))
         )
-        if late_frame_idx is not None and not strict_late:
-            frame2_idx = late_frame_idx
 
         # Validate that frame2_idx exists in both videos
         if frame2_idx >= len(alpha_data) or frame2_idx >= len(bravo_data):

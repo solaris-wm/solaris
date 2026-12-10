@@ -35,21 +35,13 @@ def _late_episode_strict_enabled() -> bool:
     return os.environ.get("LATE_EPISODE_QUERY_STRICT") == "1"
 
 
-def _late_episode_enabled() -> bool:
-    """Return ``True`` if either the regular or strict late-episode toggle is on."""
-    return (
-        os.environ.get("LATE_EPISODE_QUERY") == "1"
-        or _late_episode_strict_enabled()
-    )
-
-
 def _late_episode_target_frame(frame1_idx: int, data_len: int) -> Optional[int]:
     """
-    Compute the late-episode target frame index for the "late query" toggles.
+    Compute the late-episode target frame index for strict late-episode mode.
 
     Behavior:
-    - Returns ``None`` when neither ``LATE_EPISODE_QUERY`` nor
-      ``LATE_EPISODE_QUERY_STRICT`` is "1" (both toggles off).
+    - Returns ``None`` when ``LATE_EPISODE_QUERY_STRICT`` is not "1"
+      (strict mode off).
     - When ``LATE_EPISODE_GEN_LEN`` env var is set (probed from the generated
       video at startup), returns ``frame1_idx + LATE_EPISODE_GEN_LEN - LATE_EPISODE_END_MARGIN``.
     - Otherwise (GT-only path), falls back to ``data_len - LATE_EPISODE_END_MARGIN``.
@@ -62,9 +54,9 @@ def _late_episode_target_frame(frame1_idx: int, data_len: int) -> Optional[int]:
         data_len: Length of the GT JSON / video for this episode.
 
     Returns:
-        The target frame index, or ``None`` if no late-episode toggle is on.
+        The target frame index, or ``None`` if strict mode is off.
     """
-    if not _late_episode_enabled():
+    if not _late_episode_strict_enabled():
         return None
 
     gen_len_str = os.environ.get("LATE_EPISODE_GEN_LEN")

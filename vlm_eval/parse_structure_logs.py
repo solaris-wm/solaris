@@ -55,11 +55,9 @@ class LogParser:
     """Parser for sender bot logs"""
 
     # Regex patterns for parsing
-    # Support both structureEvalPhase_0 and structureNoPlaceEvalPhase_0
-    EPISODE_START_PATTERN = r'\[sendToOtherBot\] structure(NoPlace)?EvalPhase_0 beginning: Sending episode_(\d+)_structure(?:NoPlace)?EvalPhase_0'
+    EPISODE_START_PATTERN = r'\[sendToOtherBot\] structureEvalPhase_0 beginning: Sending episode_(\d+)_structureEvalPhase_0'
     STRUCTURE_PATTERN = r'\[(Alpha|Bravo)\] 🎲 Randomly selected: (\S+) with (\S+)'
-    # Support both "Building structure" and "[NO-PLACE] Simulating structure build..."
-    BUILD_PATTERN = r'\[(Alpha|Bravo)\] 🏗️ STEP 4: (?:Building structure|\[NO-PLACE\] Simulating structure build)'
+    BUILD_PATTERN = r'\[(Alpha|Bravo)\] 🏗️ STEP 4: Building structure'
     # Support optional trailing ellipsis
     OBSERVE_PATTERN = r'\[(Alpha|Bravo)\] 🧍 STEP 4: Remaining stationary \(observer role\)\.{0,3}'
 
@@ -67,7 +65,6 @@ class LogParser:
         self.log_path = Path(log_path)
         self.bot_name = bot_name  # 'alpha' or 'bravo'
         self.episodes: Dict[int, Dict] = {}
-        self.eval_type: Optional[str] = None  # 'structureEval' or 'structureNoPlaceEval'
         
     def parse(self) -> Dict[int, Dict]:
         """Parse the log file and extract episode information"""
@@ -84,14 +81,8 @@ class LogParser:
             # Check for episode start
             episode_match = re.search(self.EPISODE_START_PATTERN, line)
             if episode_match:
-                # Group 1 is "NoPlace" or None, Group 2 is episode number
-                no_place_marker = episode_match.group(1)
-                episode_num = int(episode_match.group(2))
+                episode_num = int(episode_match.group(1))
                 current_episode = episode_num
-
-                # Detect eval type from the first episode found
-                if self.eval_type is None:
-                    self.eval_type = 'structureNoPlaceEval' if no_place_marker else 'structureEval'
 
                 if current_episode not in self.episodes:
                     self.episodes[current_episode] = {
@@ -141,7 +132,6 @@ class InstanceParser:
         self.instance_dir = instance_dir
         self.instance_num = self._extract_instance_num()
         self.episodes: Dict[int, EpisodeInfo] = {}
-        self.eval_type: Optional[str] = None  # 'structureEval' or 'structureNoPlaceEval'
         
     def _extract_instance_num(self) -> int:
         """Extract instance number from directory name"""
@@ -160,12 +150,6 @@ class InstanceParser:
 
         alpha_episodes = alpha_parser.parse()
         bravo_episodes = bravo_parser.parse()
-
-        # Capture eval type from parsers
-        if alpha_parser.eval_type:
-            self.eval_type = alpha_parser.eval_type
-        elif bravo_parser.eval_type:
-            self.eval_type = bravo_parser.eval_type
 
         # Merge the information
         all_episode_nums = set(alpha_episodes.keys()) | set(bravo_episodes.keys())
@@ -292,7 +276,6 @@ def main():
 
     all_instances = {}
     all_issues = []
-    detected_eval_type = None
 
     # Parse each instance
     for instance_dir in instance_dirs:
@@ -303,11 +286,6 @@ def main():
         if episodes:
             print(f"  Found {len(episodes)} episodes")
             all_instances[inst_parser.instance_num] = inst_parser
-
-            # Capture eval type from first instance that has it
-            if detected_eval_type is None and inst_parser.eval_type:
-                detected_eval_type = inst_parser.eval_type
-                print(f"  Detected eval type: {detected_eval_type}")
 
             # Validate
             issues = inst_parser.validate(args.expected_episodes)
@@ -351,11 +329,7 @@ def main():
                 'bravo_builds': episode.bravo_builds,
             }
 
-    # Determine output filename based on eval type
-    if detected_eval_type == 'structureNoPlaceEval':
-        output_filename = "structure_building_no_place_summary.json"
-    else:
-        output_filename = "structure_building_summary.json"
+    output_filename = "structure_building_summary.json"
 
     # Output to assets/hard_coded_gt/ directory (relative to this script)
     output_dir = Path(__file__).parent / "assets" / "hard_coded_gt"

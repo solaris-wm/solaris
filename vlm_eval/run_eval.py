@@ -1018,7 +1018,7 @@ Examples:
                 dataset_name=dataset_name,
                 model_name=model_name,
                 generated_subdir_override=generated_subdir_override,
-                )
+            )
 
             if not trial_output.exists():
                 raise RuntimeError(f"Expected trial output not found: {trial_output}")

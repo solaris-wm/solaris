@@ -228,8 +228,11 @@ class BaseMPRunner(BaseRunner):
                 left_action_padding,
                 num_denoising_steps=num_denoising_steps,
             )
+            # Reverse multiplayer preprocessing. P is static under jit.
             final_frame_BPFHWC = handle_multiplayer_output(
-                final_frame_BPFHWC, self.multiplayer_method, num_players=2
+                final_frame_BPFHWC,
+                self.multiplayer_method,
+                num_players=first_frames_BPHWC.shape[1],
             )
             B = final_frame_BPFHWC.shape[0]
             decoded_final_frame_BPFHWC = rearrange(
@@ -287,8 +290,8 @@ class BaseMPRunner(BaseRunner):
         rollout_func = self._build_eval_rollout_func(
             bidirectional, eval_num_frames, self.left_action_padding
         )
-        num_sources = 1 if self.multiplayer_method is None else 2
-        fid_calculator = FIDCalculator(num_sources=num_sources)
+        # Created on the first batch: one FID source per player (P from the data).
+        fid_calculator = None
 
         video_offset = 0
         for batch_idx in range(local_num_batches):
@@ -313,6 +316,8 @@ class BaseMPRunner(BaseRunner):
             )
             actions_mouse_BPFD = action_BPFD[:, :, :, -2:]
             actions_keyboard_BPFD = action_BPFD[:, :, :, :-2]
+            if fid_calculator is None:
+                fid_calculator = FIDCalculator(num_sources=video_b.shape[1])
 
             logging.info(
                 "Evaluating batch %d/%d",
@@ -369,6 +374,7 @@ class BaseMPRunner(BaseRunner):
         video_offset=0,
     ):
         num_eval_frames = video.shape[2]
+        num_players = video.shape[1]
         processed_video_BPFHWC = wan_image_condition_preprocess(video, 352, 640)
         video = change_tensor_range(
             processed_video_BPFHWC, [-1, 1], [0, 255], dtype=jnp.uint8
@@ -448,8 +454,7 @@ class BaseMPRunner(BaseRunner):
         if shared_fid_calculator is not None:
             fid_calculator = shared_fid_calculator
         else:
-            num_sources = 1 if self.multiplayer_method is None else 2
-            fid_calculator = FIDCalculator(num_sources=num_sources)
+            fid_calculator = FIDCalculator(num_sources=num_players)
 
         pred_frames = rearrange(rollout_frames_BPFHWC, "b p f h w c -> b f p h w c")[
             :, n_prompt_frames:

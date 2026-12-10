@@ -1,10 +1,21 @@
 ![Solaris logo](assets/solaris-icon-light.png)
 
+> [!NOTE]
+> This is **Solaris v2**. It is the code for arXiv v3 of the paper ([arXiv](https://arxiv.org/abs/2602.22208)).
+> The code for arXiv v1 and v2 is **Solaris v1**. See the [`v1.0` tag](https://github.com/solaris-wm/solaris/tree/v1.0).
+
 # Overview
 
 This repository contains the JAX implementation of the Solaris multiplayer world model for Minecraft. It supports GCP TPU training and inference, and GPU inference. It also contains the source code for the VLM-as-a-judge multiplayer self-consistency metric.
 
 ---
+
+## What's new in v2
+
+1. **Co-Movement replaces Memory.** v2 adds the Co-Movement eval (`eval_co_movement`) and removes the Memory eval (`eval_both_look_away`).
+2. **Movement uses translation only.** v2 removes the camera-rotation eval (`eval_rotation`). The Movement eval uses only `eval_translation`.
+3. **FVD.** The [fvd/](fvd/) code computes FVD on the `duet` test split. The `config/inference_fvd.yaml` config generates the videos for FVD.
+4. **Three-player proof of concept.** `model.network_config.params.num_players` sets the number of players. See [Three-player model](#three-player-model).
 
 ## Inference (GPU)
 
@@ -36,9 +47,10 @@ See the [nyu-visionx/solaris](https://huggingface.co/nyu-visionx/solaris) HF mod
 
 ```bash
 hf download nyu-visionx/solaris-eval-datasets --local-dir ./datasets --repo-type dataset
+hf download daohanlu/solaris-eval-comovement --local-dir ./datasets --repo-type dataset
 ```
 
-See the [nyu-visionx/solaris-eval-datasets](https://huggingface.co/datasets/nyu-visionx/solaris-eval-datasets) for all available evaluation datasets.
+The Co-Movement dataset (`coMovementEval`) is in [daohanlu/solaris-eval-comovement](https://huggingface.co/datasets/daohanlu/solaris-eval-comovement). The other evaluation datasets are in [nyu-visionx/solaris-eval-datasets](https://huggingface.co/datasets/nyu-visionx/solaris-eval-datasets).
 
 ### Simple inference
 
@@ -71,9 +83,15 @@ These are warnings and you can disregard them.
 
 The code for the VLM evaluation metric lives under [vlm_eval/](vlm_eval/). Refer to [vlm_eval/README.md](vlm_eval/README.md) for how to run it and the implementation details.
 
+To reproduce the paper's VLM numbers, run `python run_all_evals.py --num-trials 3` from `vlm_eval/`; see [Reproducing the paper's numbers](vlm_eval/README.md#reproducing-the-papers-numbers).
+
 ### FID
 
 To get the FID number, check the inference script log file. It outputs FID numbers as log messages by default.
+
+### FVD
+
+The FVD code lives under [fvd/](fvd/). It scores 2,048 test-split generations made with `config/inference_fvd.yaml`; refer to [fvd/README.md](fvd/README.md).
 
 ## Training
 
@@ -113,6 +131,7 @@ See the [nyu-visionx/solaris](https://huggingface.co/nyu-visionx/solaris) HF mod
 
 ```bash
 hf download nyu-visionx/solaris-eval-datasets --local-dir YOUR_STORAGE_PATH/datasets --repo-type dataset
+hf download daohanlu/solaris-eval-comovement --local-dir YOUR_STORAGE_PATH/datasets --repo-type dataset
 ```
 
 #### Download training datasets
@@ -172,7 +191,7 @@ It will train for 120K steps. The final model weights are the initialization for
 
 ### Stage 2 – Multiplayer bidirectional
 
-This stage trains the multiplayer bidirectional model on the `Duet` datasets obtained from [SolarisEngine](https://github.com/solaris-wm/solaris-engine), starting from the pretrained single player model.
+This stage trains the multiplayer bidirectional model on the `Duet` datasets obtained from [SolarisEngine](https://github.com/solaris-wm/solaris-engine/tree/v2.0), starting from the pretrained single player model.
 
 ```bash
 python src/train.py \
@@ -246,6 +265,109 @@ python src/inference.py \
 
 It will use `YOUR_PRETRAINED_MODEL_DIR/solaris.pt` model weights for inference.
 
+## Three-player model
+
+The codebase also supports a three-player world model. You train it on the `Trio` dataset. The pipeline reuses the [training stages](#training-stages) above. It starts at Stage 2 from the released two-player Solaris bidirectional checkpoint `mp_bidirectional_120000.pt`, which is available in [nyu-visionx/solaris](https://huggingface.co/nyu-visionx/solaris).
+
+The model config sets the number of players with `model.network_config.params.num_players`. The dataset config sets the bot names with `bot_names`. Each episode must have one video and one actions file for each bot. See [config/dataset/trio.yaml](config/dataset/trio.yaml).
+
+### Download the Trio dataset
+
+```bash
+hf download daohanlu/solaris-trio --local-dir YOUR_STORAGE_PATH/datasets --repo-type dataset
+```
+
+### Stage 2 – Three-player bidirectional
+
+Run Stage 2 on `Trio` for 30K steps. It starts from the two-player bidirectional checkpoint. The two-player checkpoint has a player embedding table with 2 rows, and the three-player model has 3 rows. The flag `runner.params.pretrained_model_strict_load=False` lets the checkpointer load the checkpoint anyway. It copies the 2 rows and fills the third row with zeros.
+
+```bash
+python src/train.py \
+        runner=trainer_mp_bidirectional \
+        runner.params.total_steps=30000 \
+        runner.params.pretrained_model_path=YOUR_PRETRAINED_MODEL_DIR/mp_bidirectional_120000.pt \
+        runner.params.pretrained_model_strict_load=False \
+        dataset=trio \
+        ~dataset@eval_datasets.duet \
+        +dataset@eval_datasets.trio=trio \
+        experiment_name=3_player_bidirectional \
+        model.network_config.params.num_players=3 \
+        wandb_entity="YOUR_WANDB_ENTITY" \
+        device.data_dir="YOUR_DATASETS_DIR" \
+        device.pretrained_model_dir="YOUR_PRETRAINED_MODEL_DIR" \
+        device.output_dir="YOUR_OUTPUT_DIR" \
+        device.checkpoint_dir="YOUR_CHECKPOINT_DIR" \
+        device.jax_cache_dir="YOUR_JAX_CACHE_DIR"
+```
+
+It saves the final weights to `YOUR_PRETRAINED_MODEL_DIR/3_player_bidirectional_30000.pt`. This checkpoint is the initialization for Stage 3 and the teacher and critic in Stage 4.
+
+### Stage 3 – Three-player causal
+
+Run Stage 3 on `Trio` for 45K steps. It starts from the Stage 2 three-player checkpoint:
+
+```bash
+python src/train.py \
+        runner=trainer_mp_causal \
+        runner.params.total_steps=45000 \
+        runner.params.pretrained_model_path=YOUR_PRETRAINED_MODEL_DIR/3_player_bidirectional_30000.pt \
+        dataset=trio \
+        ~dataset@eval_datasets.duet \
+        +dataset@eval_datasets.trio=trio \
+        model.network_config.params.num_players=3 \
+        experiment_name=3_player_causal \
+        wandb_entity="YOUR_WANDB_ENTITY" \
+        device.data_dir="YOUR_DATASETS_DIR" \
+        device.pretrained_model_dir="YOUR_PRETRAINED_MODEL_DIR" \
+        device.output_dir="YOUR_OUTPUT_DIR" \
+        device.checkpoint_dir="YOUR_CHECKPOINT_DIR" \
+        device.jax_cache_dir="YOUR_JAX_CACHE_DIR"
+```
+
+It saves the final weights to `YOUR_PRETRAINED_MODEL_DIR/3_player_causal_45000.pt`. This checkpoint is the student initialization for Stage 4.
+
+### Stage 4 – Three-player self-forcing
+
+Run Stage 4 on `Trio` for 1.2K steps. The three-player causal checkpoint initializes the student. The three-player bidirectional checkpoint initializes the teacher and the critic:
+
+```bash
+python src/train.py \
+        runner=trainer_mp_sf \
+        runner.params.total_steps=1200 \
+        runner.params.causal_checkpoint_path=YOUR_PRETRAINED_MODEL_DIR/3_player_causal_45000.pt \
+        runner.params.bidirectional_checkpoint_path=YOUR_PRETRAINED_MODEL_DIR/3_player_bidirectional_30000.pt \
+        dataset=trio \
+        ~dataset@eval_datasets.duet \
+        +dataset@eval_datasets.trio=trio \
+        model.network_config.params.num_players=3 \
+        experiment_name=3_player_sf \
+        wandb_entity="YOUR_WANDB_ENTITY" \
+        device.data_dir="YOUR_DATASETS_DIR" \
+        device.pretrained_model_dir="YOUR_PRETRAINED_MODEL_DIR" \
+        device.output_dir="YOUR_OUTPUT_DIR" \
+        device.checkpoint_dir="YOUR_CHECKPOINT_DIR" \
+        device.jax_cache_dir="YOUR_JAX_CACHE_DIR"
+```
+
+It saves the final three-player model weights to `YOUR_PRETRAINED_MODEL_DIR/3_player_sf_1200.pt`. Use these weights for inference. The trained weights are also released in [daohanlu/solaris-3player](https://huggingface.co/daohanlu/solaris-3player).
+
+### Three-player inference
+
+The [config/inference_trio.yaml](config/inference_trio.yaml) config runs inference on the test split of `Trio`. It sets `num_players` to `3` and uses the weights at `pretrained/3_player_sf_1200.pt`. Download the released weights and the test split of `Trio` (inference also needs the CLIP and VAE weights from `nyu-visionx/solaris`, see [Download pretrained model weights](#download-pretrained-model-weights)):
+
+```bash
+hf download daohanlu/solaris-3player --local-dir ./pretrained
+hf download daohanlu/solaris-trio --local-dir ./datasets --repo-type dataset --include "trio/test/*"
+```
+
+Then run:
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python src/inference.py --config-name inference_trio experiment_name=solaris_trio device.eval_num_samples=1
+```
+
+It expects the dataset in `./datasets/trio/test` and writes the generated videos to `./output/solaris_trio/trio/`. Three players use more GPU memory than two players.
+
 ## Code dive-in
 
 ### Configuration
@@ -298,7 +420,7 @@ The codebase supports three model architectures:
 
 This repository supports two types of datasets: training and evaluation datasets. The former is used for training and test loss calculation, and the latter for inference and metrics calculation.
 
-`vpt` and `duet` are two datasets that are both training and evaluation datasets, where inference for evaluation happens on their test splits. There are `7` evaluation-only datasets: `eval_structure` (Building), `eval_turn_to_look_opposite` (Consistency), `eval_turn_to_look` (Consistency), `eval_one_looks_away` (Grounding), `eval_both_look_away` (Memory), `eval_rotation` (Movement), and `eval_translation` (Movement). Every dataset has a corresponding config file in [config/dataset/](config/dataset/), and every dataset that is used for evaluation has a dedicated `eval_ids` file in [src/data/eval_ids/](src/data/eval_ids/). The eval ids file together with `EvalBatchSampler()` defined in [src/data/batch_sampler.py](src/data/batch_sampler.py) ensure that evaluation always happens on the same episode segments regardless of the number of GPU/TPU devices used for inference.
+`vpt`, `duet`, and `trio` are three datasets that are both training and evaluation datasets, where inference for evaluation happens on their test splits. `trio` is the three-player dataset (see [Three-player model](#three-player-model)). `duet_2048` uses the `duet` test split for evaluation only. Its eval ids file has 2,048 segments, and [config/inference_fvd.yaml](config/inference_fvd.yaml) uses it to generate the videos for [FVD](fvd/). There are `6` evaluation-only datasets: `eval_structure` (Building), `eval_turn_to_look_opposite` (Consistency), `eval_turn_to_look` (Consistency), `eval_one_looks_away` (Grounding), `eval_translation` (Movement), and `eval_co_movement` (Co-Movement). Every dataset has a corresponding config file in [config/dataset/](config/dataset/), and every dataset that is used for evaluation has a dedicated `eval_ids` file in [src/data/eval_ids/](src/data/eval_ids/). The eval ids file together with `EvalBatchSampler()` defined in [src/data/batch_sampler.py](src/data/batch_sampler.py) ensure that evaluation always happens on the same episode segments regardless of the number of GPU/TPU devices used for inference.
 
 Below is a table summarizing all datasets in the codebase:
 
@@ -306,13 +428,14 @@ Below is a table summarizing all datasets in the codebase:
 | ---------------------------- | ------------------------------------------------------------------------------------------------ | -------- | ---------- |
 | `vpt`                        | [config/dataset/vpt.yaml](config/dataset/vpt.yaml)                                               | ✓        | ✓          |
 | `duet`                       | [config/dataset/duet.yaml](config/dataset/duet.yaml)                                             | ✓        | ✓          |
+| `trio`                       | [config/dataset/trio.yaml](config/dataset/trio.yaml)                                             | ✓        | ✓          |
+| `duet_2048`                  | [config/dataset/duet_2048.yaml](config/dataset/duet_2048.yaml)                                   |          | ✓          |
 | `eval_structure`             | [config/dataset/eval_structure.yaml](config/dataset/eval_structure.yaml)                         |          | ✓          |
 | `eval_turn_to_look`          | [config/dataset/eval_turn_to_look.yaml](config/dataset/eval_turn_to_look.yaml)                   |          | ✓          |
 | `eval_turn_to_look_opposite` | [config/dataset/eval_turn_to_look_opposite.yaml](config/dataset/eval_turn_to_look_opposite.yaml) |          | ✓          |
 | `eval_one_looks_away`        | [config/dataset/eval_one_looks_away.yaml](config/dataset/eval_one_looks_away.yaml)               |          | ✓          |
-| `eval_both_look_away`        | [config/dataset/eval_both_look_away.yaml](config/dataset/eval_both_look_away.yaml)               |          | ✓          |
-| `eval_rotation`              | [config/dataset/eval_rotation.yaml](config/dataset/eval_rotation.yaml)                           |          | ✓          |
 | `eval_translation`           | [config/dataset/eval_translation.yaml](config/dataset/eval_translation.yaml)                     |          | ✓          |
+| `eval_co_movement`           | [config/dataset/eval_co_movement.yaml](config/dataset/eval_co_movement.yaml)                     |          | ✓          |
 
 ## Sharding
 

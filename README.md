@@ -120,7 +120,7 @@ hf download nyu-visionx/solaris-eval-datasets --local-dir YOUR_STORAGE_PATH/data
 ##### Multiplayer Duet dataset
 
 ```bash
-hf download nyu-visionx/solaris-training-dataset --local-dir YOUR_STORAGE_PATH/datasets
+hf download nyu-visionx/solaris-training-dataset --local-dir YOUR_STORAGE_PATH/datasets --repo-type dataset
 ```
 
 The multiplayer `Duet` dataset is stored in a sharded form on HuggingFace. The above command will download it into `YOUR_STORAGE_PATH/datasets/duet_sharded`. Run the below command to unshard it to the original format that this codebase can work with:
@@ -148,7 +148,7 @@ Note that running training automatically runs inference on the test split of the
 
 ### Stage 1 – Single-player bidirectional pretraining
 
-This stage pretrains the initial [Matrix Game 2.0 weights](https://huggingface.co/Skywork/Matrix-Game-2.0/tree/main/base_distilled_model) (available as [matrix-game-init](https://huggingface.co/nyu-visionx/solaris/tree/main/matrix-game-init)) on the VPT dataset, extending the action space.
+This stage pretrains the initial [Matrix Game 2.0 weights](https://huggingface.co/Skywork/Matrix-Game-2.0/tree/main/base_distilled_model) (available as [matrix-game-init](https://huggingface.co/nyu-visionx/solaris/tree/main/matrix-game-init.pt)) on the VPT dataset, extending the action space.
 
 ```bash
 python src/train.py \

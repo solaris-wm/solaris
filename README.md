@@ -47,9 +47,10 @@ See the [nyu-visionx/solaris](https://huggingface.co/nyu-visionx/solaris) HF mod
 
 ```bash
 hf download nyu-visionx/solaris-eval-datasets --local-dir ./datasets --repo-type dataset
+hf download daohanlu/solaris-eval-comovement --local-dir ./datasets --repo-type dataset
 ```
 
-See the [nyu-visionx/solaris-eval-datasets](https://huggingface.co/datasets/nyu-visionx/solaris-eval-datasets) for all available evaluation datasets.
+The Co-Movement dataset (`coMovementEval`) is in [daohanlu/solaris-eval-comovement](https://huggingface.co/datasets/daohanlu/solaris-eval-comovement). The other evaluation datasets are in [nyu-visionx/solaris-eval-datasets](https://huggingface.co/datasets/nyu-visionx/solaris-eval-datasets).
 
 ### Simple inference
 
@@ -130,6 +131,7 @@ See the [nyu-visionx/solaris](https://huggingface.co/nyu-visionx/solaris) HF mod
 
 ```bash
 hf download nyu-visionx/solaris-eval-datasets --local-dir YOUR_STORAGE_PATH/datasets --repo-type dataset
+hf download daohanlu/solaris-eval-comovement --local-dir YOUR_STORAGE_PATH/datasets --repo-type dataset
 ```
 
 #### Download training datasets
@@ -272,7 +274,7 @@ The model config sets the number of players with `model.network_config.params.nu
 ### Download the Trio dataset
 
 ```bash
-hf download nyu-visionx/solaris-training-dataset --local-dir YOUR_STORAGE_PATH/datasets --repo-type dataset --include "trio/*"
+hf download daohanlu/solaris-trio --local-dir YOUR_STORAGE_PATH/datasets --repo-type dataset
 ```
 
 ### Stage 2 – Three-player bidirectional
@@ -347,11 +349,18 @@ python src/train.py \
         device.jax_cache_dir="YOUR_JAX_CACHE_DIR"
 ```
 
-It saves the final three-player model weights to `YOUR_PRETRAINED_MODEL_DIR/3_player_sf_1200.pt`. Use these weights for inference.
+It saves the final three-player model weights to `YOUR_PRETRAINED_MODEL_DIR/3_player_sf_1200.pt`. Use these weights for inference. The trained weights are also released in [daohanlu/solaris-3player](https://huggingface.co/daohanlu/solaris-3player).
 
 ### Three-player inference
 
-The [config/inference_trio.yaml](config/inference_trio.yaml) config runs inference on the test split of `Trio`. It sets `num_players` to `3` and uses the weights at `pretrained/3_player_sf_1200.pt`:
+The [config/inference_trio.yaml](config/inference_trio.yaml) config runs inference on the test split of `Trio`. It sets `num_players` to `3` and uses the weights at `pretrained/3_player_sf_1200.pt`. Download the released weights and the test split of `Trio` (inference also needs the CLIP and VAE weights from `nyu-visionx/solaris`, see [Download pretrained model weights](#download-pretrained-model-weights)):
+
+```bash
+hf download daohanlu/solaris-3player --local-dir ./pretrained
+hf download daohanlu/solaris-trio --local-dir ./datasets --repo-type dataset --include "trio/test/*"
+```
+
+Then run:
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 python src/inference.py --config-name inference_trio experiment_name=solaris_trio device.eval_num_samples=1

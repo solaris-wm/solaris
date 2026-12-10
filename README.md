@@ -184,7 +184,7 @@ python src/train.py \
         device.pretrained_model_dir="YOUR_PRETRAINED_MODEL_DIR" \
         device.output_dir="YOUR_OUTPUT_DIR" \
         device.checkpoint_dir="YOUR_CHECKPOINT_DIR" \
-        device.jax_cache_dir="YOUR_JAX_CACHE_DIR
+        device.jax_cache_dir="YOUR_JAX_CACHE_DIR"
 ```
 
 It will train for 120K steps. The final model weights are the initialization for Stage 2. It will save them to `YOUR_PRETRAINED_MODEL_DIR/sp_bidirectional_pretrain_120000.pt`.
@@ -202,7 +202,7 @@ python src/train.py \
         device.pretrained_model_dir="YOUR_PRETRAINED_MODEL_DIR" \
         device.output_dir="YOUR_OUTPUT_DIR" \
         device.checkpoint_dir="YOUR_CHECKPOINT_DIR" \
-        device.jax_cache_dir="YOUR_JAX_CACHE_DIR
+        device.jax_cache_dir="YOUR_JAX_CACHE_DIR"
 ```
 
 It starts from the model weights at `YOUR_PRETRAINED_MODEL_DIR/sp_bidirectional_pretrain_120000.pt` and trans for 120k steps. Its final model weights are initialization for Stage 3 and the teacher and critic in Stage 4.
@@ -221,7 +221,7 @@ python src/train.py \
         device.pretrained_model_dir="YOUR_PRETRAINED_MODEL_DIR" \
         device.output_dir="YOUR_OUTPUT_DIR" \
         device.checkpoint_dir="YOUR_CHECKPOINT_DIR" \
-        device.jax_cache_dir="YOUR_JAX_CACHE_DIR
+        device.jax_cache_dir="YOUR_JAX_CACHE_DIR"
 ```
 
 It starts from the model weights at `YOUR_PRETRAINED_MODEL_DIR/mp_bidirectional_120000.pt` and trans for 60k steps. Its final model weights are initialization for the student in Stage 4.

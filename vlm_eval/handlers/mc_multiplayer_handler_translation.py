@@ -247,7 +247,7 @@ def test_keyframe_extraction(test_folder: str, num_episodes: int = 10):
             print(f"  Movement frame: {meta['movement_frame']}")
             print(f"  Movement direction: {meta['movement_direction']}")
             print(f"  Keyframe 1: frame {meta['frame1']}")
-            print(f"  Keyframe 2: frame {meta['frame2']}")
+            print(f"  Keyframe 2: frame {queries[0].second_frame_index}")
             print(f"  Expected answer: {queries[0].expected_answer}")
             print(f"  Extracting from: BOTH Alpha and Bravo perspectives")
 
@@ -258,7 +258,7 @@ def test_keyframe_extraction(test_folder: str, num_episodes: int = 10):
                 "instance": pair.instance_num,
                 "variant": query_meta['variant'],
                 "frame1": query_meta['frame1'],
-                "frame2": query_meta['frame2'],
+                "frame2": query.second_frame_index,
                 "movement": query_meta['movement_direction'],
                 "expected": query.expected_answer,
                 "video_path": str(query.video_path)

@@ -366,7 +366,7 @@ Then run:
 CUDA_VISIBLE_DEVICES=0 python src/inference.py --config-name inference_trio experiment_name=solaris_trio device.eval_num_samples=1
 ```
 
-It expects the dataset in `./datasets/trio/test` and writes the generated videos to `./output/`. Three players use more GPU memory than two players.
+It expects the dataset in `./datasets/trio/test` and writes the generated videos to `./output/solaris_trio/trio/`. Three players use more GPU memory than two players.
 
 ## Code dive-in
 

@@ -40,7 +40,7 @@ def main(cfg):
     from src.utils.jax import setup_jax_cache
 
     if cfg.enable_jax_cache:
-        setup_jax_cache(cfg.jax_cache_dir)
+        setup_jax_cache(cfg.device.jax_cache_dir)
 
     init_jax_distributed(cfg)
 

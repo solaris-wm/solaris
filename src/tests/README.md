@@ -17,6 +17,12 @@
 | `test_minecraft_vpt_actions.py` | VPT action reading: binary keys, camera ranges, attack stuck handling, hotbar inheritance |
 | `test_dataset_converters.py` | Dataset converters: `CameraLinearConverterMatrixGame2` output format |
 
+## N-Player Tests
+
+| File | Tests |
+|------|-------|
+| `test_nplayer.py` | N-player support on CPU with a tiny synthetic 3-player dataset and model: segment ids, dataset and sampler alignment by render time, eval ids for any player count, multiplayer output handling, model forward pass and player-count check, KV cache size, restore of a 2-player checkpoint into a 3-player model |
+
 ## Configuration
 
 | File | Description |

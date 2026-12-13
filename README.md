@@ -1,5 +1,15 @@
 ![Solaris logo](assets/solaris-icon-light.png)
 
+> [!NOTE]
+> This is **Solaris v1**. It is the code for arXiv versions [v1 and v2](https://arxiv.org/abs/2602.22208v2) of the paper.
+> The latest release is **Solaris v2**. It matches arXiv v3. The [`main` branch](https://github.com/solaris-wm/solaris) has v2.
+> To install v1, clone the `v1.0` tag with this command. Then do the installation steps below.
+>
+> ```bash
+> git clone --branch v1.0 https://github.com/solaris-wm/solaris.git
+> cd solaris
+> ```
+
 # Overview
 
 This repository contains the JAX implementation of the Solaris multiplayer world model for Minecraft. It supports GCP TPU training and inference, and GPU inference. It also contains the source code for the VLM-as-a-judge multiplayer self-consistency metric.
@@ -172,7 +182,7 @@ It will train for 120K steps. The final model weights are the initialization for
 
 ### Stage 2 – Multiplayer bidirectional
 
-This stage trains the multiplayer bidirectional model on the `Duet` datasets obtained from [SolarisEngine](https://github.com/solaris-wm/solaris-engine), starting from the pretrained single player model.
+This stage trains the multiplayer bidirectional model on the `Duet` datasets obtained from [SolarisEngine](https://github.com/solaris-wm/solaris-engine/tree/v1.0), starting from the pretrained single player model.
 
 ```bash
 python src/train.py \

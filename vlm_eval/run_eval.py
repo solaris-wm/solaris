@@ -686,7 +686,7 @@ def _probe_generated_video_frame_count(generated_subdir: Path) -> Optional[int]:
     Probe the first available `video_*_side_by_side.mp4` under ``generated_subdir``
     and return its frame count, or ``None`` if no usable video is found.
 
-    Used by the --late-episode toggle to compute the late-horizon target frame
+    Used by ``--late-episode-strict`` to compute the late-horizon target frame
     once at startup (different evals are generated at different fixed lengths).
     """
     try:
